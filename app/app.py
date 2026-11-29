@@ -35,113 +35,118 @@ to result in a purchase using a trained Machine Learning model.
 st.divider()
 
 # -----------------------------
-# Inputs
+# Inputs and Prediction Layout
 # -----------------------------
 
-product_related = st.number_input(
-    "Product Related Pages",
-    min_value=1,
-    value=25
-)
+left_column, right_column = st.columns([1, 1])
 
-product_duration = st.number_input(
-    "Product Related Duration",
-    min_value=0.0,
-    value=500.0
-)
+with left_column:
 
-bounce_rate = st.number_input(
-    "Bounce Rate",
-    min_value=0.0,
-    value=0.02,
-    format="%.4f"
-)
+    st.subheader("Session Attributes")
 
-exit_rate = st.number_input(
-    "Exit Rate",
-    min_value=0.0,
-    value=0.05,
-    format="%.4f"
-)
+    product_related = st.number_input(
+        "Product Related Pages",
+        min_value=1,
+        value=25
+    )
 
-page_values = st.number_input(
-    "Page Value",
-    min_value=0.0,
-    value=15.0
-)
+    product_duration = st.number_input(
+        "Product Related Duration",
+        min_value=0.0,
+        value=500.0
+    )
 
-month = st.selectbox(
-    "Month",
-    ["Feb","Mar","May","June","Jul","Aug","Sep","Oct","Nov","Dec"]
-)
+    bounce_rate = st.number_input(
+        "Bounce Rate",
+        min_value=0.0,
+        value=0.02,
+        format="%.4f"
+    )
 
-visitor = st.selectbox(
-    "Visitor Type",
-    ["Returning_Visitor","New_Visitor","Other"]
-)
+    exit_rate = st.number_input(
+        "Exit Rate",
+        min_value=0.0,
+        value=0.05,
+        format="%.4f"
+    )
 
-weekend = st.selectbox(
-    "Weekend",
-    [False,True]
-)
+    page_values = st.number_input(
+        "Page Value",
+        min_value=0.0,
+        value=15.0
+    )
 
-# -----------------------------
-# Predict
-# -----------------------------
+    month = st.selectbox(
+        "Month",
+        ["Feb","Mar","May","June","Jul","Aug","Sep","Oct","Nov","Dec"]
+    )
 
-if st.button("Predict Purchase Intent"):
+    visitor = st.selectbox(
+        "Visitor Type",
+        ["Returning_Visitor","New_Visitor","Other"]
+    )
 
-    sample = pd.DataFrame({
+    weekend = st.selectbox(
+        "Weekend",
+        [False, True]
+    )
 
-        "Administrative":[2],
-        "Administrative_Duration":[30],
+    if st.button("Predict Purchase Intent"):
 
-        "Informational":[1],
-        "Informational_Duration":[10],
+        sample = pd.DataFrame({
 
-        "ProductRelated":[product_related],
-        "ProductRelated_Duration":[product_duration],
+            "Administrative": [2],
+            "Administrative_Duration": [30],
 
-        "BounceRates":[bounce_rate],
-        "ExitRates":[exit_rate],
+            "Informational": [1],
+            "Informational_Duration": [10],
 
-        "PageValues":[page_values],
+            "ProductRelated": [product_related],
+            "ProductRelated_Duration": [product_duration],
 
-        "SpecialDay":[0],
+            "BounceRates": [bounce_rate],
+            "ExitRates": [exit_rate],
 
-        "Month":[month],
+            "PageValues": [page_values],
 
-        "OperatingSystems":[2],
+            "SpecialDay": [0],
 
-        "Browser":[2],
+            "Month": [month],
 
-        "Region":[1],
+            "OperatingSystems": [2],
 
-        "TrafficType":[2],
+            "Browser": [2],
 
-        "VisitorType":[visitor],
+            "Region": [1],
 
-        "Weekend":[weekend]
+            "TrafficType": [2],
 
-    })
+            "VisitorType": [visitor],
 
-    probability = model.predict_proba(sample)[0][1]
+            "Weekend": [weekend]
 
-    prediction = model.predict(sample)[0]
+        })
 
-    st.divider()
+        st.session_state["probability"] = model.predict_proba(sample)[0][1]
+        st.session_state["prediction"] = model.predict(sample)[0]
+        st.session_state["show_results"] = True
+
+with right_column:
 
     st.subheader("Prediction")
 
-    st.metric(
-        "Purchase Probability",
-        f"{probability*100:.2f}%"
-    )
+    if st.session_state.get("show_results", False):
 
-    if prediction:
+        st.metric(
+            "Purchase Probability",
+            f"{st.session_state['probability']*100:.2f}%"
+        )
 
-        st.success("✅ Likely to Purchase")
+        if st.session_state["prediction"]:
+            st.success("✅ Likely to Purchase")
+        else:
+            st.error("❌ Unlikely to Purchase")
 
     else:
 
-        st.error("❌ Unlikely to Purchase")
+        st.info("Enter session values on the left and click Predict Purchase Intent.")
