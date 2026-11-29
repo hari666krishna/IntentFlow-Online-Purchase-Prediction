@@ -18,14 +18,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = PROJECT_ROOT / "models" / "gradient_boosting_model.pkl"
 model = joblib.load(MODEL_PATH)
 
-# Month encoding (must match training)
-MONTH_MAP = {
-    "Feb": 2, "Mar": 3, "May": 5, "June": 6, "Jul": 7,
-    "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12
-}
-VISITOR_MAP = {
-    "Returning_Visitor": 2, "New_Visitor": 0, "Other": 1
-}
+# Categorical values passed directly to pipeline (ColumnTransformer handles encoding)
+VALID_MONTHS = ["Feb", "Mar", "May", "June", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+VALID_VISITORS = ["Returning_Visitor", "New_Visitor", "Other"]
 
 # -----------------------------
 # FastAPI App (Vercel entrypoint)
@@ -55,7 +50,7 @@ async def predict(
     visitor: str = Form(...),
     weekend: bool = Form(...)
 ):
-    # Build sample (match training features exactly)
+    # Build sample (match training features exactly - pass raw strings for categoricals)
     sample = pd.DataFrame({
         "Administrative": [2],
         "Administrative_Duration": [30],
@@ -67,13 +62,13 @@ async def predict(
         "ExitRates": [exit_rate],
         "PageValues": [page_values],
         "SpecialDay": [0],
-        "Month": [MONTH_MAP[month]],
+        "Month": [month],  # raw string - pipeline handles OneHotEncoding
         "OperatingSystems": [2],
         "Browser": [2],
         "Region": [1],
         "TrafficType": [2],
-        "VisitorType": [VISITOR_MAP[visitor]],
-        "Weekend": [int(weekend)]
+        "VisitorType": [visitor],  # raw string - pipeline handles OneHotEncoding
+        "Weekend": [weekend]  # bool - pipeline handles OneHotEncoding (drop='if_binary')
     })
 
     prob = model.predict_proba(sample)[0][1]
