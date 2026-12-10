@@ -6,12 +6,12 @@
 
 <p align="center">
   <a href="https://python.org"><img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"></a>
-  <a href="https://scikit-learn.org"><img src="https://img.shields.io/badge/Scikit--Learn-1.5+-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white" alt="Scikit-Learn"></a>
+  <a href="https://scikit-learn.org"><img src="https://img.shields.io/badge/Scikit--Learn-1.9-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white" alt="Scikit-Learn"></a>
   <a href="https://pandas.pydata.org"><img src="https://img.shields.io/badge/Pandas-2.2+-150458?style=for-the-badge&logo=pandas&logoColor=white" alt="Pandas"></a>
   <a href="https://numpy.org"><img src="https://img.shields.io/badge/NumPy-1.26+-013243?style=for-the-badge&logo=numpy&logoColor=white" alt="NumPy"></a>
   <a href="https://matplotlib.org"><img src="https://img.shields.io/badge/Matplotlib-3.9+-11557C?style=for-the-badge&logo=matplotlib&logoColor=white" alt="Matplotlib"></a>
   <a href="https://seaborn.pydata.org"><img src="https://img.shields.io/badge/Seaborn-0.13+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Seaborn"></a>
-  <a href="https://streamlit.io"><img src="https://img.shields.io/badge/Streamlit-1.38+-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit"></a>
+  <a href="https://fastapi.tiangolo.com"><img src="https://img.shields.io/badge/FastAPI-Enabled-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI"></a>
   <a href="https://archive.ics.uci.edu/ml/datasets/Online+Shoppers+Purchasing+Intention+Dataset"><img src="https://img.shields.io/badge/Dataset-UCI%20ML%20Repo-orange?style=for-the-badge" alt="UCI Dataset"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="License"></a>
 </p>
@@ -60,7 +60,7 @@ An end-to-end **Machine Learning project** that predicts whether an online shopp
 - 🤖 **Multiple Model Comparison** — Logistic Regression, KNN, Random Forest, Gradient Boosting
 - 🏆 **Gradient Boosting Classifier** — Best performing model (90.60% accuracy, 93.36% ROC-AUC)
 - 📈 **Feature Importance Analysis** — SHAP/permutation importance for business interpretability
-- 🌐 **Interactive Streamlit Web App** — Real-time prediction with probability scores
+- 🌐 **FastAPI Web App** — Real-time prediction with probability scores
 - 💼 **Business Interpretation** — Actionable insights for marketing & UX teams
 
 ---
@@ -69,12 +69,14 @@ An end-to-end **Machine Learning project** that predicts whether an online shopp
 
 | Model | Accuracy | ROC-AUC | Precision | Recall | F1-Score |
 |-------|----------|---------|-----------|--------|----------|
-| Logistic Regression | 88.96% | 89.64% | 0.72 | 0.41 | 0.52 |
-| KNN | 88.37% | 81.17% | 0.68 | 0.38 | 0.49 |
-| Random Forest | 90.24% | 92.70% | 0.78 | 0.52 | 0.62 |
-| **Gradient Boosting** | **90.60%** | **93.36%** | **0.81** | **0.55** | **0.66** |
+| Logistic Regression | 88.96% | 89.64% | 0.7734 | 0.4151 | 0.5402 |
+| KNN | 88.37% | 81.17% | 0.7103 | 0.4319 | 0.5372 |
+| Random Forest | 90.24% | 92.70% | 0.7493 | 0.5639 | 0.6435 |
+| **Gradient Boosting** | **90.60%** | **93.36%** | **0.7311** | **0.6268** | **0.6749** |
 
-> **Gradient Boosting** selected as production model — best balance of precision/recall for imbalanced data.
+> **Gradient Boosting** selected as the production model — highest accuracy, ROC-AUC, recall and F1. Note that Logistic Regression has the highest precision (0.7734) and Random Forest beats Gradient Boosting on precision too, so the trade-off is recall, not all four metrics.
+
+*Numbers are reproduced from the evaluation cells in `notebooks/01_Online_Shopper_Intent_Radar.ipynb`.*
 
 ---
 
@@ -83,7 +85,7 @@ An end-to-end **Machine Learning project** that predicts whether an online shopp
 ```
 Online-Shopper-Intent-Radar/
 ├── app/
-│   └── app.py                 # Streamlit application
+│   └── app.py                 # Legacy Streamlit app (not the deployed entrypoint)
 ├── data/
 │   └── raw/                   # Original dataset
 ├── models/
@@ -118,15 +120,15 @@ source .venv/bin/activate  # Windows: .venv\Scripts\activate
 # Install dependencies
 pip install -r requirements.txt
 
-# Launch Streamlit app
-streamlit run app/app.py
+# Launch the web app
+uvicorn app.main:app --reload
 ```
 
 Open **http://localhost:8501** — enter session features → get purchase probability + business insights.
 
 ---
 
-## 💻 Streamlit Application
+## 💻 Web Application
 
 The web app allows you to:
 
@@ -170,7 +172,7 @@ The web app allows you to:
 | **Data Analysis** | Pandas, NumPy |
 | **Visualization** | Matplotlib, Seaborn |
 | **Machine Learning** | Scikit-learn (GradientBoostingClassifier, RandomForest, etc.) |
-| **Deployment** | Streamlit |
+| **Deployment** | FastAPI + Uvicorn (Vercel) |
 | **Serialization** | Joblib |
 
 </div>

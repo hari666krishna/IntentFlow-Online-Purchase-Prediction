@@ -5,11 +5,12 @@ Vercel expects a top-level `app` variable (ASGI app).
 from fastapi import FastAPI, Request, Form
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
-from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 import joblib
+import logging
 import pandas as pd
-import numpy as np
+
+logger = logging.getLogger(__name__)
 
 # -----------------------------
 # Load Model
@@ -36,7 +37,7 @@ templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
 # -----------------------------
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request, "index.html")
 
 @app.post("/predict", response_class=HTMLResponse)
 async def predict(
@@ -50,6 +51,17 @@ async def predict(
     visitor: str = Form(...),
     weekend: bool = Form(...)
 ):
+    # Reject categoricals the encoder has never seen: the pipeline has no
+    # handle_unknown, so an unknown value would raise inside predict_proba.
+    if month not in VALID_MONTHS:
+        return templates.TemplateResponse(
+            request, "index.html", {"error": f"Unknown month: {month}"}, status_code=400
+        )
+    if visitor not in VALID_VISITORS:
+        return templates.TemplateResponse(
+            request, "index.html", {"error": f"Unknown visitor type: {visitor}"}, status_code=400
+        )
+
     # Build sample (match training features exactly - pass raw strings for categoricals)
     sample = pd.DataFrame({
         "Administrative": [2],
@@ -71,11 +83,19 @@ async def predict(
         "Weekend": [weekend]  # bool - pipeline handles OneHotEncoding (drop='if_binary')
     })
 
-    prob = model.predict_proba(sample)[0][1]
-    pred = model.predict(sample)[0]
+    try:
+        prob = model.predict_proba(sample)[0][1]
+        pred = model.predict(sample)[0]
+    except Exception:
+        logger.exception("prediction failed")
+        return templates.TemplateResponse(
+            request,
+            "index.html",
+            {"error": "Could not score this input. Please check your values and try again."},
+            status_code=400,
+        )
 
-    return templates.TemplateResponse("index.html", {
-        "request": request,
+    return templates.TemplateResponse(request, "index.html", {
         "probability": f"{prob*100:.2f}%",
         "prediction": "Likely to Purchase" if pred else "Unlikely to Purchase",
         "is_purchase": bool(pred),

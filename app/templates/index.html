@@ -92,7 +92,11 @@
 
                 <div class="section">
                     <h2>Prediction</h2>
-                    {% if show_results %}
+                    {% if error %}
+                        <div class="result error">
+                            {{ error }}
+                        </div>
+                    {% elif show_results %}
                         <div class="result {% if is_purchase %}success{% else %}error{% endif %}">
                             <div class="label">Purchase Probability</div>
                             <div class="probability">{{ probability }}</div>
